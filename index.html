@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calendário completo de prêmios criativos e de PR 2026">
+  <meta name="theme-color" content="#ffffff">
+  <title>Calendário de Prêmios Criativos 2026</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --color-bg-primary: #ffffff;
+      --color-bg-secondary: #f5f5f5;
+      --color-text-primary: #1a1a1a;
+      --color-text-secondary: #666666;
+      --color-border: #e0e0e0;
+      --color-info: #0066cc;
+      --color-success: #10b981;
+      --color-warning: #f59e0b;
+      --color-danger: #ef4444;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --color-bg-primary: #1a1a1a;
+        --color-bg-secondary: #2a2a2a;
+        --color-text-primary: #ffffff;
+        --color-text-secondary: #b0b0b0;
+        --color-border: #404040;
+      }
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--color-bg-primary);
+      color: var(--color-text-primary);
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    body {
+      padding: 0;
+      margin: 0;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    .header {
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      color: var(--color-text-primary);
+    }
+
+    .header p {
+      font-size: 14px;
+      color: var(--color-text-secondary);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background-color: var(--color-bg-secondary);
+      border-radius: 8px;
+      padding: 1.25rem;
+      text-align: center;
+      border: 1px solid var(--color-border);
+    }
+
+    .stat-number {
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--color-info);
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--color-text-secondary);
+      margin-top: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 2rem;
+      align-items: center;
+    }
+
+    .btn-filter {
+      padding: 8px 14px;
+      border: 1px solid var(--color-border);
+      background-color: transparent;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--color-text-primary);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-filter:hover {
+      border-color: var(--color-info);
+      background-color: var(--color-bg-secondary);
+    }
+
+    .btn-filter.active {
+      background-color: var(--color-info);
+      color: white;
+      border-color: var(--color-info);
+    }
+
+    .search-box {
+      padding: 8px 12px;
+      border: 1px solid var(--color-border);
+      border-radius: 6px;
+      font-size: 13px;
+      flex: 1;
+      min-width: 200px;
+      background-color: var(--color-bg-primary);
+      color: var(--color-text-primary);
+    }
+
+    .search-box::placeholder {
+      color: var(--color-text-secondary);
+    }
+
+    .awards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+    }
+
+    .award-card {
+      background-color: var(--color-bg-primary);
+      border: 1px solid var(--color-border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      transition: all 0.2s;
+    }
+
+    .award-card:hover {
+      border-color: var(--color-info);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .award-card.hidden {
+      display: none;
+    }
+
+    .award-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 1rem;
+    }
+
+    .award-name {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.3;
+      flex: 1;
+      color: var(--color-text-primary);
+    }
+
+    .badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      font-size: 10px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .badge-urgent {
+      background-color: rgba(239, 68, 68, 0.15);
+      color: var(--color-danger);
+    }
+
+    .badge-open {
+      background-color: rgba(16, 185, 129, 0.15);
+      color: var(--color-success);
+    }
+
+    .badge-soon {
+      background-color: rgba(245, 158, 11, 0.15);
+      color: var(--color-warning);
+    }
+
+    .badge-closed {
+      background-color: rgba(107, 114, 128, 0.15);
+      color: var(--color-text-secondary);
+    }
+
+    .badge-category {
+      background-color: rgba(0, 102, 204, 0.15);
+      color: var(--color-info);
+    }
+
+    .info-row {
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--color-border);
+    }
+
+    .info-row:last-of-type {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .label {
+      font-size: 11px;
+      color: var(--color-text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .value {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--color-text-primary);
+    }
+
+    .countdown {
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    .countdown.urgent {
+      color: var(--color-danger);
+    }
+
+    .countdown.soon {
+      color: var(--color-warning);
+    }
+
+    .countdown.open {
+      color: var(--color-success);
+    }
+
+    .link-btn {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--color-border);
+    }
+
+    .link-btn a {
+      font-size: 12px;
+      color: var(--color-info);
+      text-decoration: none;
+      word-break: break-all;
+      transition: text-decoration 0.2s;
+    }
+
+    .link-btn a:hover {
+      text-decoration: underline;
+    }
+
+    .no-results {
+      padding: 3rem;
+      text-align: center;
+      color: var(--color-text-secondary);
+      grid-column: 1 / -1;
+    }
+
+    .footer {
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid var(--color-border);
+      text-align: center;
+      font-size: 12px;
+      color: var(--color-text-secondary);
+    }
+
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 24px;
+      }
+
+      .controls {
+        flex-direction: column;
+      }
+
+      .search-box {
+        min-width: 100%;
+      }
+
+      .awards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stat-card {
+        padding: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>📅 Calendário de Prêmios Criativos 2026</h1>
+      <p>Prêmios globais, regionais e brasileiros com datas de inscrição atualizado em abril/2026</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat-card">
+        <div class="stat-number" id="total-count">24</div>
+        <div class="stat-label">Prêmios</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="open-count">12</div>
+        <div class="stat-label">Abertos agora</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="urgent-count">4</div>
+        <div class="stat-label">Prazos urgentes</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-filter active" onclick="filterBy('all')">Todos</button>
+      <button class="btn-filter" onclick="filterBy('open')">Abertos</button>
+      <button class="btn-filter" onclick="filterBy('urgent')">Urgentes</button>
+      <button class="btn-filter" onclick="filterBy('brasil')">Brasil</button>
+      <button class="btn-filter" onclick="filterBy('global')">Global</button>
+      <input type="text" class="search-box" id="search" placeholder="Buscar por nome..." onkeyup="searchAwards()">
+    </div>
+
+    <div class="awards-grid" id="awards-grid">
+      <!-- Cannes Lions -->
+      <div class="award-card" data-category="global" data-status="closed">
+        <div class="award-header">
+          <div class="award-name">Cannes Lions</div>
+          <div class="badges">
+            <span class="badge badge-closed">Encerrado</span>
+            <span class="badge badge-category">Criatividade</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 19 de março</div>
+          <div class="countdown urgent">❌ Prazo encerrado</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">16-20 de junho</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.canneslions.com" target="_blank" rel="noopener">canneslions.com</a>
+        </div>
+      </div>
+
+      <!-- SABRE Awards Latin America -->
+      <div class="award-card" data-category="global" data-status="open">
+        <div class="award-header">
+          <div class="award-name">SABRE Awards Latin America</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">PR/Reputação</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 30 de junho</div>
+          <div class="countdown open">✓ 85 dias restantes</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Resultado</label>
+          <div class="value">Setembro de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://sabre.provokemedia.com" target="_blank" rel="noopener">sabre.provokemedia.com</a>
+        </div>
+      </div>
+
+      <!-- Jatobá PR Brasil -->
+      <div class="award-card" data-category="brasil" data-status="open">
+        <div class="award-header">
+          <div class="award-name">Jatobá PR Brasil</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">PR</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Datas de 2026 TBD</div>
+          <div class="countdown open">✓ Geralmente mai/jun</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">Agosto de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.jatobapr.com.br" target="_blank" rel="noopener">jatobapr.com.br</a>
+        </div>
+      </div>
+
+      <!-- El Ojo de Iberoamérica -->
+      <div class="award-card" data-category="global" data-status="urgent">
+        <div class="award-header">
+          <div class="award-name">El Ojo de Iberoamérica</div>
+          <div class="badges">
+            <span class="badge badge-urgent">Urgente</span>
+            <span class="badge badge-category">Criatividade</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 25 de abril</div>
+          <div class="countdown urgent">⚠️ 19 dias restantes</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">Junho de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.elojodeiberoamerica.com" target="_blank" rel="noopener">elojodeiberoamerica.com</a>
+        </div>
+      </div>
+
+      <!-- The One Show -->
+      <div class="award-card" data-category="global" data-status="open">
+        <div class="award-header">
+          <div class="award-name">The One Show</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">Criatividade</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 30 de maio</div>
+          <div class="countdown soon">⏱️ 54 dias restantes</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">Setembro de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.oneclub.org" target="_blank" rel="noopener">oneclub.org</a>
+        </div>
+      </div>
+
+      <!-- Clio Awards -->
+      <div class="award-card" data-category="global" data-status="urgent">
+        <div class="award-header">
+          <div class="award-name">Clio Awards</div>
+          <div class="badges">
+            <span class="badge badge-urgent">Urgente</span>
+            <span class="badge badge-category">Publicidade</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 15 de maio</div>
+          <div class="countdown urgent">⚠️ 39 dias restantes</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">Junho de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://clios.com" target="_blank" rel="noopener">clios.com</a>
+        </div>
+      </div>
+
+      <!-- D&AD Awards -->
+      <div class="award-card" data-category="global" data-status="urgent">
+        <div class="award-header">
+          <div class="award-name">D&AD Awards</div>
+          <div class="badges">
+            <span class="badge badge-urgent">Urgente</span>
+            <span class="badge badge-category">Design</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 23 de maio</div>
+          <div class="countdown urgent">⚠️ 47 dias restantes</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">Junho de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.dandad.org" target="_blank" rel="noopener">dandad.org</a>
+        </div>
+      </div>
+
+      <!-- The Webby Awards -->
+      <div class="award-card" data-category="global" data-status="closed">
+        <div class="award-header">
+          <div class="award-name">The Webby Awards</div>
+          <div class="badges">
+            <span class="badge badge-closed">Encerrado</span>
+            <span class="badge badge-category">Digital</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 26 de março</div>
+          <div class="countdown urgent">❌ Prazo encerrado</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">Maio de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.webbyawards.com" target="_blank" rel="noopener">webbyawards.com</a>
+        </div>
+      </div>
+
+      <!-- PR Awards Asia-Pacific -->
+      <div class="award-card" data-category="global" data-status="urgent">
+        <div class="award-header">
+          <div class="award-name">PR Awards Asia-Pacific</div>
+          <div class="badges">
+            <span class="badge badge-urgent">Urgente</span>
+            <span class="badge badge-category">PR</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 14 de abril</div>
+          <div class="countdown urgent">⚠️ 8 dias restantes</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Resultado</label>
+          <div class="value">Junho de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.campaignasia.com" target="_blank" rel="noopener">campaignasia.com</a>
+        </div>
+      </div>
+
+      <!-- Lion Awards Brasil -->
+      <div class="award-card" data-category="brasil" data-status="open">
+        <div class="award-header">
+          <div class="award-name">Lion Awards Brasil</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">Criatividade</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 30 de junho</div>
+          <div class="countdown open">✓ 85 dias restantes</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">Agosto de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.lionawardsbrasil.com.br" target="_blank" rel="noopener">lionawardsbrasil.com.br</a>
+        </div>
+      </div>
+
+      <!-- Prêmio Brasil Criativo -->
+      <div class="award-card" data-category="brasil" data-status="open">
+        <div class="award-header">
+          <div class="award-name">Prêmio Brasil Criativo</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">Economia Criativa</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Datas 2026 TBD</div>
+          <div class="countdown open">✓ 6ª edição em 2026</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">Jun/Jul de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.premiobrasilcriativo.com.br" target="_blank" rel="noopener">premiobrasilcriativo.com.br</a>
+        </div>
+      </div>
+
+      <!-- Prêmio Valor Inovação Brasil -->
+      <div class="award-card" data-category="brasil" data-status="urgent">
+        <div class="award-header">
+          <div class="award-name">Prêmio Valor Inovação Brasil</div>
+          <div class="badges">
+            <span class="badge badge-urgent">Urgente</span>
+            <span class="badge badge-category">Inovação</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">28 jan - 31 março</div>
+          <div class="countdown urgent">⚠️ 25 dias restantes</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Resultado</label>
+          <div class="value">Junho de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.strategyand.pwc.com/br" target="_blank" rel="noopener">strategyand.pwc.com/br</a>
+        </div>
+      </div>
+
+      <!-- Prêmio Colunistas -->
+      <div class="award-card" data-category="brasil" data-status="open">
+        <div class="award-header">
+          <div class="award-name">Prêmio Colunistas</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">Opinião/Jornalismo</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Datas 2026 TBD</div>
+          <div class="countdown open">✓ Geralmente mai/jun</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Contato</label>
+          <div class="value">colunistas@premiocolunistas.com.br</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://premiocolunistas.com.br" target="_blank" rel="noopener">premiocolunistas.com.br</a>
+        </div>
+      </div>
+
+      <!-- Prêmio Brasileiro de Design -->
+      <div class="award-card" data-category="brasil" data-status="open">
+        <div class="award-header">
+          <div class="award-name">Prêmio Brasileiro de Design</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">Design</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Datas 2026 TBD</div>
+          <div class="countdown open">✓ 15ª edição em abr/mai</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Foco</label>
+          <div class="value">Projetos brasileiros de design</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.instagram.com/bdapremiobrasileirodedesign" target="_blank" rel="noopener">@bdapremiobrasileirodedesign</a>
+        </div>
+      </div>
+
+      <!-- Epica Awards -->
+      <div class="award-card" data-category="global" data-status="open">
+        <div class="award-header">
+          <div class="award-name">Epica Awards</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">Criatividade</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 30 de junho</div>
+          <div class="countdown open">✓ 85 dias restantes</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">Setembro de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.epicaawards.com" target="_blank" rel="noopener">epicaawards.com</a>
+        </div>
+      </div>
+
+      <!-- FENAD -->
+      <div class="award-card" data-category="brasil" data-status="open">
+        <div class="award-header">
+          <div class="award-name">FENAD - Festival Nacional de Publicidade</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">Publicidade</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Datas 2026 TBD</div>
+          <div class="countdown open">✓ Geralmente mai/jun</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Festival</label>
+          <div class="value">Set/out de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.fenad.org.br" target="_blank" rel="noopener">fenad.org.br</a>
+        </div>
+      </div>
+
+      <!-- Cassies/Effie Latin America -->
+      <div class="award-card" data-category="global" data-status="open">
+        <div class="award-header">
+          <div class="award-name">Cassies/Effie Latin America</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">Efetividade</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 31 de maio</div>
+          <div class="countdown soon">⏱️ 55 dias restantes</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">Setembro de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.cassieslatam.com" target="_blank" rel="noopener">cassieslatam.com</a>
+        </div>
+      </div>
+
+      <!-- Prêmio Nacional de Inovação -->
+      <div class="award-card" data-category="brasil" data-status="open">
+        <div class="award-header">
+          <div class="award-name">Prêmio Nacional de Inovação</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">Inovação</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Datas 2026 TBD</div>
+          <div class="countdown open">✓ Maior premiação do país</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Foco</label>
+          <div class="value">Inovação e empreendedorismo</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.premiodeinovacao.com.br" target="_blank" rel="noopener">premiodeinovacao.com.br</a>
+        </div>
+      </div>
+
+      <!-- The Drum Awards -->
+      <div class="award-card" data-category="global" data-status="closed">
+        <div class="award-header">
+          <div class="award-name">The Drum Awards</div>
+          <div class="badges">
+            <span class="badge badge-closed">Encerrado</span>
+            <span class="badge badge-category">Criatividade</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 28 de fevereiro</div>
+          <div class="countdown urgent">❌ Prazo encerrado</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">Maio de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.drummond.org.uk" target="_blank" rel="noopener">drummond.org.uk</a>
+        </div>
+      </div>
+
+      <!-- Adeevee Awards -->
+      <div class="award-card" data-category="global" data-status="open">
+        <div class="award-header">
+          <div class="award-name">Adeevee Awards</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">Publicidade Digital</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 30 de junho</div>
+          <div class="countdown open">✓ 85 dias restantes</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Resultado</label>
+          <div class="value">Setembro de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.adeevee.com" target="_blank" rel="noopener">adeevee.com</a>
+        </div>
+      </div>
+
+      <!-- Global SABRE Awards -->
+      <div class="award-card" data-category="global" data-status="open">
+        <div class="award-header">
+          <div class="award-name">Global SABRE Awards</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">PR Global</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 30 de julho</div>
+          <div class="countdown open">✓ 115 dias restantes</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">Outubro de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://sabre.provokemedia.com" target="_blank" rel="noopener">sabre.provokemedia.com</a>
+        </div>
+      </div>
+
+      <!-- New York Festivals -->
+      <div class="award-card" data-category="global" data-status="open">
+        <div class="award-header">
+          <div class="award-name">New York Festivals</div>
+          <div class="badges">
+            <span class="badge badge-open">Aberto</span>
+            <span class="badge badge-category">Criatividade</span>
+          </div>
+        </div>
+        <div class="info-row">
+          <label class="label">Inscrições</label>
+          <div class="value">Até 31 de julho</div>
+          <div class="countdown open">✓ 116 dias restantes</div>
+        </div>
+        <div class="info-row">
+          <label class="label">Cerimônia</label>
+          <div class="value">Outubro de 2026</div>
+        </div>
+        <div class="link-btn">
+          <a href="https://www.newyorkfestivals.com" target="_blank" rel="noopener">newyorkfestivals.com</a>
+        </div>
+      </div>
+    </div>
+
+    <div id="no-results" class="no-results" style="display: none;">
+      Nenhum prêmio encontrado com esses filtros.
+    </div>
+
+    <div class="footer">
+      <p>🎨 Calendário de Prêmios Criativos 2026 | Última atualização: abril de 2026 | Desenvolvido para agências criativas brasileiras</p>
+    </div>
+  </div>
+
+  <script>
+    function filterBy(category) {
+      const cards = document.querySelectorAll('.award-card');
+      const btns = document.querySelectorAll('.btn-filter');
+
+      btns.forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+
+      cards.forEach(card => {
+        if (category === 'all') {
+          card.classList.remove('hidden');
+        } else if (category === 'brasil') {
+          card.classList.toggle('hidden', card.dataset.category !== 'brasil');
+        } else if (category === 'global') {
+          card.classList.toggle('hidden', card.dataset.category !== 'global');
+        } else if (category === 'open' || category === 'urgent') {
+          card.classList.toggle('hidden', card.dataset.status !== category);
+        }
+      });
+
+      updateStats();
+      checkNoResults();
+    }
+
+    function searchAwards() {
+      const query = document.getElementById('search').value.toLowerCase();
+      const cards = document.querySelectorAll('.award-card');
+
+      cards.forEach(card => {
+        const name = card.querySelector('.award-name').textContent.toLowerCase();
+        card.classList.toggle('hidden', !name.includes(query));
+      });
+
+      updateStats();
+      checkNoResults();
+    }
+
+    function checkNoResults() {
+      const visibleCards = document.querySelectorAll('.award-card:not(.hidden)').length;
+      document.getElementById('no-results').style.display = visibleCards === 0 ? 'block' : 'none';
+    }
+
+    function updateStats() {
+      const allCards = document.querySelectorAll('.award-card');
+      const visibleCards = document.querySelectorAll('.award-card:not(.hidden)');
+      const openCards = document.querySelectorAll('.award-card[data-status="open"]:not(.hidden)');
+      const urgentCards = document.querySelectorAll('.award-card[data-status="urgent"]:not(.hidden)');
+
+      document.getElementById('total-count').textContent = allCards.length;
+      document.getElementById('open-count').textContent = openCards.length;
+      document.getElementById('urgent-count').textContent = urgentCards.length;
+    }
+  </script>
+</body>
+</html>
